@@ -1,0 +1,122 @@
+openapi: 3.0.3
+info:
+  title: Sample Data API
+  version: 1.0.0
+servers:
+  - url: http://localhost:3000
+    description: Local server
+paths:
+  /data:
+    get:
+      tags:
+        - Sample Dataset
+      summary: Returns all data
+      responses:
+        '200':
+          description: Successful operation
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/DataOutput'
+    post:
+      tags:
+        - Sample Dataset
+      summary: Create a new data item
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DataInput'
+      responses:
+        '201':
+          description: Created
+        '422':
+          description: Invalid input
+        '415':
+          description: Unsupported media type
+  /data/{id}:
+    get:
+      tags:
+        - Sample Dataset
+      summary: Returns a single data item by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Successful operation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DataOutput'
+        '404':
+          description: Data not found
+    delete:
+      tags:
+        - Sample Dataset
+      summary: Delete a data item by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Deleted successfully
+        '404':
+          description: Data not found
+  /data/query:
+    post:
+      tags:
+        - Sample Dataset
+      summary: Search for data items
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                forename:
+                  type: string
+              required:
+                - forename
+      responses:
+        '200':
+          description: Successful operation
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/DataOutput'
+        '404':
+          description: User not found
+        '400':
+          description: Bad request
+components:
+  schemas:
+    DataInput:
+      type: object
+      required:
+        - forename
+        - surname
+      properties:
+        forename:
+          type: string
+        surname:
+          type: string
+    DataOutput:
+      allOf:
+        - $ref: '#/components/schemas/DataInput'
+        - type: object
+          properties:
+            id:
+              type: integer
